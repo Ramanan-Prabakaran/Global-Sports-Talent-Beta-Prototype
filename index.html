@@ -5234,7 +5234,7 @@ function watchCustom(id){
  const c=customVideos.find(v=>v.id===id);if(!c)return
  const pl=c.playerId?byId(c.playerId):null
  modal.className='cinema'
- openBox(esc(c.title),`<video id="viewer" controls playsinline preload="metadata" src="${esc(c.url)}"></video><div class="spread"><small>${(pl?esc(pl.name)+' · ':'')+esc(c.category)}</small>${button('replay',t('Replay','Revoir'),'play')}</div><div id="vidError" role="status"></div>`)
+ openBox(esc(c.title),`<video id="viewer" controls playsinline preload="auto" src="${esc(c.url)}"></video><div class="spread"><small>${(pl?esc(pl.name)+' · ':'')+esc(c.category)}</small>${button('replay',t('Replay','Revoir'),'play')}</div><div id="vidError" role="status"></div>`)
  const v=$('#viewer')
  v.onerror=()=>$('#vidError').textContent=t('Cannot play this file in this browser. Try an H.264 MP4.','Lecture impossible. Essayez un MP4 H.264.')
  v.play().catch(()=>{})
@@ -5243,10 +5243,11 @@ function watchCustom(id){
 function watch(k){
  const c=k==='full'?{name:t('Full reel','Montage complet'),url:'reel.mp4',start:0}:clipData()[+k]
  modal.className='cinema'
- openBox(esc(c.name),`<video id="viewer" controls playsinline preload="metadata" src="${media(c.url)}"></video><div class="spread"><small>${t('Sample footage','Extrait de démonstration')+(c.end?' · '+Math.round(c.end-c.start)+' s':'')}</small>${button('replay',t('Replay','Revoir'),'play')}</div><div id="vidError" role="status"></div>`)
+ openBox(esc(c.name),`<video id="viewer" controls playsinline preload="auto" src="${media(c.url)}"></video><div class="spread"><small>${t('Sample footage','Extrait de démonstration')+(c.end?' · '+Math.round(c.end-c.start)+' s':'')}</small>${button('replay',t('Replay','Revoir'),'play')}</div><div id="vidError" role="status"></div>`)
  const v=$('#viewer'),start=0
  v.onerror=()=>$('#vidError').textContent=t('Cannot play this file in this browser. Try an H.264 MP4.','Lecture impossible. Essayez un MP4 H.264.')
- v.play().catch(()=>{})
+ v.addEventListener('canplay',()=>{v.play().catch(()=>{})},{once:true})
+ v.load()
  v.dataset.start=start
 }
 
