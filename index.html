@@ -4858,7 +4858,7 @@ const brand=`<div class="brand"><svg viewBox="0 0 48 48" fill="none" aria-hidden
 const language=()=>`<label class="lang">${icon('globe',17)}${t('English','Français')}${icon('down',15)}<select id="language" aria-label="Language"><option value="en">English</option><option value="fr" ${fr?'selected':''}>Français</option></select></label>`
 function toast(s){clearTimeout(toastTime);$('#toast').textContent=s;toastTime=setTimeout(()=>$('#toast').textContent='',2600)}
 function openBox(title,body){modal.innerHTML=`<div class="spread"><h2 id="modalTitle">${title}</h2>${only('close',t('Close','Fermer'),'cross')}</div>${body}`;modal.showModal()}
-const media=path=>'assets/'+path
+const media=path=>'assets/'+path+(path.endsWith('.mp4')?'?v=2':'')
 function hero(){
  return `<img class="heroArt" alt="" src="${media('ten.jpg')}" fetchpriority="high" decoding="sync">${brand}<div class="heroCopy"><h1>${t('Discover talent.','Détectez les talents.')}<br><span>${t('Build your team.','Créez votre équipe.')}</span></h1></div>`
 }
