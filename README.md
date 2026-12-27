@@ -17,7 +17,7 @@ Serve the directory with any static HTTP server, for example using Node.js:
 npx serve .
 ```
 
-Then open `Global-Sports-Talent-Player-Catalogue Beta.html` in your browser.
+Then open the local address it prints in your browser. The page is `index.html`, so it loads at the root URL.
 
 ---
 
