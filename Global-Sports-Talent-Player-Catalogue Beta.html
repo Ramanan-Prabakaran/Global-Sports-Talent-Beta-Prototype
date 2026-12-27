@@ -4838,8 +4838,19 @@ document.addEventListener('submit',e=>{
  msg.className='';msg.textContent=t('Incorrect club ID or password. Please try again.','Identifiant ou mot de passe incorrect. Réessayez.');$('#pass').select();return
  }
  store('id',$('#remember').checked?demo.username:'');signed=true;store('signed',true);touch();render()
+ }else if(e.target.id==='addVideoForm'){
+ const title=$('#vidTitle').value.trim(),playerId=$('#vidPlayer').value?Number($('#vidPlayer').value):null,category=$('#vidCategory').value,urlInput=$('#vidUrl').value.trim(),fileInput=$('#vidFile').files[0],dur=$('#vidDuration').value.trim()||'Custom'
+ if(!title){$('#vidFormErr').textContent=t('Please enter a video title.','Veuillez saisir un titre.');return}
+ if(!fileInput&&!urlInput){$('#vidFormErr').textContent=t('Please choose a video file or enter a video URL.','Veuillez choisir un fichier vidéo ou saisir une URL.');return}
+ const src=fileInput?URL.createObjectURL(fileInput):urlInput
+ const item={id:'v'+Date.now(),title,playerId,category,url:src,duration:dur,isFile:Boolean(fileInput),createdAt:Date.now()}
+ customVideos.unshift(item)
+ saveCustomVideos()
+ modal.close();render(false);toast(t('Video added','Vidéo ajoutée'))
  }
 })
+let customVideos=read('videos',[]).filter(v=>v&&!v.isFile)
+function saveCustomVideos(){store('videos',customVideos.filter(v=>!v.isFile))}
 const shortlistKey='CLB-01-catalogue-shortlist'
 function loadShortlist(){
  const ids=read(shortlistKey,[])
@@ -4868,16 +4879,16 @@ function shortlist(){
  return `<div class="spread titlebar shortlistTitle"><div><h1>${t('Shortlist','Favoris')} <span class="total">${players.length}</span></h1><p>${t('Players saved by FC Horizon Europe in this browser.','Joueurs enregistrés par FC Horizon Europe dans ce navigateur.')}</p></div>${players.length?button('go:players',t('Browse players','Voir les joueurs'),'search','btn'):''}</div>
  ${players.length?`<div class="players grid savedGrid">${players.map(playerCard).join('')}</div>`:`<div class="panel empty savedEmpty">${icon('save',34)}<h2>${t('Your shortlist is empty','Aucun joueur en favoris')}</h2><p>${t('Select Shortlist on a player card or profile to save the player here.','Sélectionnez Favoris sur une carte ou une fiche pour ajouter un joueur ici.')}</p>${button('go:players',t('Browse players','Voir les joueurs'),'search','btn primary')}</div>`}`
 }
-const navTitles=()=>({players:t('Player catalogue','Catalogue des joueurs'),saved:t('Shortlist','Favoris'),compare:t('Compare','Comparer')})
+const navTitles=()=>({players:t('Player catalogue','Catalogue des joueurs'),saved:t('Shortlist','Favoris'),compare:t('Compare','Comparer'),videos:t('Videos','Vidéos')})
 function header(){
-return `<header><div class="bound head">${brand}<nav>${Object.entries(navTitles()).map(([key,name],i)=>button('go:'+key,(key==='players'?t('Catalogue','Catalogue'):name)+(key==='saved'&&picks.length?`<span class="badge">${picks.length}</span>`:''),['search','save','compare'][i],(page==='profile'?source:page)===key?'active':'')).join('')}</nav><div class="row usermenu">${language()}<span class="divider"></span><span class="account row">${icon('club')} FC Horizon Europe</span>${only('logout',t('Sign out','Déconnexion'),'exit')}</div></div></header>`
+return `<header><div class="bound head">${brand}<nav>${Object.entries(navTitles()).map(([key,name],i)=>button('go:'+key,(key==='players'?t('Catalogue','Catalogue'):name)+(key==='saved'&&picks.length?`<span class="badge">${picks.length}</span>`:key==='videos'&&customVideos.length?`<span class="badge">${customVideos.length}</span>`:''),['search','save','compare','video'][i],(page==='profile'?source:page)===key?'active':'')).join('')}</nav><div class="row usermenu">${language()}<span class="divider"></span><span class="account row">${icon('club')} FC Horizon Europe</span>${only('logout',t('Sign out','Déconnexion'),'exit')}</div></div></header>`
 }
 function render(reset=true){
  document.documentElement.lang=t('en','fr')
  document.title='Global Sports Talent · '+(signed?(page==='profile'?current.name:navTitles()[page]):t('Club sign in','Accès club'))
  if(!signed)login()
  else{
- app.innerHTML=header()+`<main class="bound work">${page==='profile'?profile():page==='compare'?compare():page==='saved'?shortlist():discover()}</main><footer class="bound foot" style="text-align:center"><div>Global Sports Talent &nbsp;·&nbsp; Beta Version 0.1</div><div style="margin-top:6px;color:#0d7a6f;font-weight:600">Engineered by AAHA Solutions</div></footer><div id="tray"></div>`
+ app.innerHTML=header()+`<main class="bound work">${page==='profile'?profile():page==='compare'?compare():page==='saved'?shortlist():page==='videos'?videosPage():discover()}</main><footer class="bound foot" style="text-align:center"><div>Global Sports Talent &nbsp;·&nbsp; Beta Version 0.1</div><div style="margin-top:6px;color:#0d7a6f;font-weight:600">Engineered by AAHA Solutions</div></footer><div id="tray"></div>`
  if(page==='players')results();else if(page==='saved')comparisonTray()
  }
  if(reset)window.scrollTo(0,0)
@@ -5038,10 +5049,46 @@ const clipData=()=>movieTitles.map((s,i)=>({name:L(s),start:offsets[i],end:offse
 function tile(c,i){
  return `<button class="clip" data-do="watch:${i}"><span class="thumbnail">${c.poster?`<img alt="" src="${media(c.poster)}">`:''}${icon('play',42)}<span>${'0:'+String(Math.round(c.end-c.start)).padStart(2,'0')}</span></span><strong>${esc(c.name)}</strong></button>`
 }
+function customTile(v){
+ const pl=v.playerId?byId(v.playerId):null
+ return `<div class="clip" style="display:flex;flex-direction:column;gap:8px"><button type="button" class="clip" style="width:100%;text-align:left" data-do="watchCustom:${esc(v.id)}"><span class="thumbnail" style="background:linear-gradient(135deg,#043c30,#0d7a6f)">${icon('play',42)}<span>${esc(v.duration||'Custom')}</span></span><strong>${esc(v.title)}</strong></button><div class="spread" style="font-size:.82rem;color:var(--muted)"><span>${pl?esc(pl.name):t('General','Général')} · ${esc(v.category)}</span>${button('delVideo:'+esc(v.id),t('Remove','Supprimer'),'cross','text small')}</div></div>`
+}
+function videosPage(){
+ return `<div class="spread titlebar"><div><h1>${t('Videos','Vidéos')} <span class="total">${customVideos.length+movieTitles.length}</span></h1><p>${t('Manage scouting footage and upload or link new player videos.','Gérez les extraits vidéo et ajoutez de nouvelles vidéos de joueurs.')}</p></div>${button('addVideo',t('+ Add video','+ Ajouter une vidéo'),'video','btn primary')}</div>
+ <section class="panel pad" style="margin-bottom:20px"><div class="spread wrap"><h2>${t('Added videos','Vidéos ajoutées')} (${customVideos.length})</h2></div>
+ ${customVideos.length?`<div class="grid3 clips" style="margin-top:14px">${customVideos.map(customTile).join('')}</div>`:`<div style="padding:20px 0;color:var(--muted)">${t('No custom videos added yet. Click "+ Add video" to upload a file or paste a video URL.','Aucune vidéo ajoutée. Cliquez sur "+ Ajouter une vidéo" pour importer un fichier ou saisir une URL.')}</div>`}</section>
+ <section class="panel pad"><div class="spread wrap"><h2>${t('Sample scouting clips','Extraits de démonstration')}</h2>${button('watch:full',t('Play full reel · 0:40','Voir le montage · 0:40'),'play','btn')}</div>
+ <div class="grid3 clips" style="margin-top:14px">${clipData().map(tile).join('')}</div></section>`
+}
 function videoSection(p){
- return `<section class="panel pad"><div class="spread wrap"><h2>${t('Player videos','Vidéos du joueur')}</h2>${button('watch:full',t('Play full reel · 0:40','Voir le montage · 0:40'),'play','btn primary')}</div>
+ const pv=customVideos.filter(v=>v.playerId===p.id)
+ return `<section class="panel pad"><div class="spread wrap"><h2>${t('Player videos','Vidéos du joueur')}</h2><div class="row">${button('addVideo:'+p.id,t('+ Add video','+ Ajouter une vidéo'),'video','btn')}${button('watch:full',t('Play full reel · 0:40','Voir le montage · 0:40'),'play','btn primary')}</div></div>
+ ${pv.length?`<h3 style="margin-top:16px">${t('Added for','Ajoutées pour')} ${esc(p.name)}</h3><div class="grid3 clips" style="margin-top:10px;margin-bottom:18px">${pv.map(customTile).join('')}</div>`:''}
  <p>${t('Shared sample footage. The clips are not specific to this player.','Extraits de démonstration communs à toutes les fiches.')}</p>
  <div class="grid3 clips">${clipData().map(tile).join('')}</div></section>`
+}
+function openAddVideoModal(defaultPlayerId=''){
+ const opts=['<option value="">'+t('General / All players','Général / Tous les joueurs')+'</option>',...[...roster].sort((a,b)=>a.name.localeCompare(b.name)).map(p=>`<option value="${p.id}" ${String(p.id)===String(defaultPlayerId)?'selected':''}>${esc(p.name)} · ${shortPos(p.pos)}</option>`)].join('')
+ const cats=[t('Match Highlight','Temps forts'),t('Training','Entraînement'),t('Scouting Reel','Montage recrutement'),t('Set Pieces','Coups de pied arrêtés'),t('Tactical','Tactique')].map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('')
+ openBox(t('Add video','Ajouter une vidéo'),`<form id="addVideoForm" style="display:flex;flex-direction:column;gap:12px;margin-top:8px">
+ <label class="label">${t('Video title','Titre de la vidéo')}<input id="vidTitle" class="field" style="width:100%;padding:10px 12px;margin-top:4px" placeholder="${t('e.g. U21 Derby Highlights','ex. Temps forts Derby U21')}" required></label>
+ <label class="label">${t('Player','Joueur')}<select id="vidPlayer" style="width:100%;padding:10px 12px;margin-top:4px">${opts}</select></label>
+ <label class="label">${t('Category','Catégorie')}<select id="vidCategory" style="width:100%;padding:10px 12px;margin-top:4px">${cats}</select></label>
+ <label class="label">${t('Upload video file','Importer un fichier vidéo')}<input id="vidFile" type="file" accept="video/*" style="width:100%;margin-top:4px"></label>
+ <label class="label">${t('Or paste video URL (MP4 / WebM)','Ou coller une URL vidéo (MP4 / WebM)')}<input id="vidUrl" type="url" class="field" style="width:100%;padding:10px 12px;margin-top:4px" placeholder="https://example.com/clip.mp4"></label>
+ <label class="label">${t('Duration label (optional)','Durée (optionnel)')}<input id="vidDuration" class="field" style="width:100%;padding:10px 12px;margin-top:4px" placeholder="0:45"></label>
+ <div id="vidFormErr" style="color:#c92a2a;font-size:.88rem"></div>
+ <div class="row" style="justify-content:flex-end;gap:8px;margin-top:4px">${button('close',t('Cancel','Annuler'))}<button type="submit" class="btn primary">${t('Save video','Enregistrer')}</button></div></form>`)
+}
+function watchCustom(id){
+ const c=customVideos.find(v=>v.id===id);if(!c)return
+ const pl=c.playerId?byId(c.playerId):null
+ modal.className='cinema'
+ openBox(esc(c.title),`<video id="viewer" controls playsinline preload="auto" src="${esc(c.url)}"></video><div class="spread"><small>${(pl?esc(pl.name)+' · ':'')+esc(c.category)}</small>${button('replay',t('Replay','Revoir'),'play')}</div><div id="vidError" role="status"></div>`)
+ const v=$('#viewer')
+ v.onerror=()=>$('#vidError').textContent=t('Cannot play this file in this browser. Try an H.264 MP4.','Lecture impossible. Essayez un MP4 H.264.')
+ v.play().catch(()=>{})
+ v.dataset.start=0
 }
 function watch(k){
  const c=k==='full'?{name:t('Full reel','Montage complet'),url:'reel.mp4',start:0}:clipData()[+k]
@@ -5106,6 +5153,9 @@ document.addEventListener('click',e=>{
  case 'vs':pair=pair.includes(id)&&pair.length===2?[id,...pair.filter(v=>v!==id)]:pair.length===1&&pair[0]!==id?[pair[0],id]:[id];go('compare');break
  case 'resetPair':pair=[];render(false);break
  case 'watch':watch(x);break
+ case 'addVideo':openAddVideoModal(x||'');break
+ case 'watchCustom':watchCustom(x);break
+ case 'delVideo':customVideos=customVideos.filter(v=>v.id!==x);saveCustomVideos();render(false);toast(t('Video removed','Vidéo supprimée'));break
  case 'replay':{const v=$('#viewer');v.currentTime=+v.dataset.start;v.play().catch(()=>{});break}
  }
 })
