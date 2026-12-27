@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Global Sports Talent · Club portal</title>
+<link rel="preload" as="image" href="assets/ten.jpg" fetchpriority="high">
 <meta name="theme-color" content="#004a38">
 <meta name="description" content="Private football scouting beta for clubs. Explore player reports, review footage and compare prospects.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23007554'/%3E%3Cpath d='M16 7L25 14L21 24H11L7 14Z' fill='white'/%3E%3C/svg%3E">
@@ -4859,7 +4860,7 @@ function toast(s){clearTimeout(toastTime);$('#toast').textContent=s;toastTime=se
 function openBox(title,body){modal.innerHTML=`<div class="spread"><h2 id="modalTitle">${title}</h2>${only('close',t('Close','Fermer'),'cross')}</div>${body}`;modal.showModal()}
 const media=path=>'assets/'+path
 function hero(){
- return `<img class="heroArt" alt="" src="${media('ten.jpg')}">${brand}<div class="heroCopy"><h1>${t('Discover talent.','Détectez les talents.')}<br><span>${t('Build your team.','Créez votre équipe.')}</span></h1></div>`
+ return `<img class="heroArt" alt="" src="${media('ten.jpg')}" fetchpriority="high" decoding="sync">${brand}<div class="heroCopy"><h1>${t('Discover talent.','Détectez les talents.')}<br><span>${t('Build your team.','Créez votre équipe.')}</span></h1></div>`
 }
 function login(){
  app.innerHTML=`<main class="access"><section class="hero">${hero()}</section><section class="gate"><div class="gateTop">${language()}</div>
