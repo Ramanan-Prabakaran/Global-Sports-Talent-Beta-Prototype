@@ -4923,7 +4923,7 @@ const i18n={
  'None':{de:'Keine',nl:'Geen',pt:'Nenhum',es:'Ninguno',ar:'لا يوجد'}
 }
 const t=(a,b)=>lang==='fr'?b:(i18n[a]?.[lang]||a)
-const brand=`<div class="brand"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><g transform="rotate(29 24 24)" stroke="currentColor" stroke-width="2.3"><circle cx="24" cy="24" r="20"/><ellipse cx="24" cy="24" rx="10" ry="20"/><path d="M4 23Q24 32 44 23M7 14Q24 22 41 14M8 36Q24 41 40 36"/></g><circle cx="38" cy="10" r="7" fill="#55eeb2" stroke="#043c30" stroke-width="2.6"/></svg>Global Sports Talent</div>`
+const brand=`<div class="brand" data-do="reload" style="cursor:pointer" role="button" tabindex="0" title="Reload"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><g transform="rotate(29 24 24)" stroke="currentColor" stroke-width="2.3"><circle cx="24" cy="24" r="20"/><ellipse cx="24" cy="24" rx="10" ry="20"/><path d="M4 23Q24 32 44 23M7 14Q24 22 41 14M8 36Q24 41 40 36"/></g><circle cx="38" cy="10" r="7" fill="#55eeb2" stroke="#043c30" stroke-width="2.6"/></svg>Global Sports Talent</div>`
 const language=()=>`<label class="lang">${icon('globe',17)}${langs[lang]||'English'}${icon('down',15)}<select id="language" aria-label="Language">${Object.entries(langs).map(([k,v])=>`<option value="${k}" ${lang===k?'selected':''}>${v}</option>`).join('')}</select></label>`
 function toast(s){clearTimeout(toastTime);$('#toast').textContent=s;toastTime=setTimeout(()=>$('#toast').textContent='',2600)}
 function openBox(title,body){modal.innerHTML=`<div class="spread"><h2 id="modalTitle">${title}</h2>${only('close',t('Close','Fermer'),'cross')}</div>${body}`;modal.showModal()}
@@ -5378,6 +5378,7 @@ document.addEventListener('click',e=>{
  case 'reveal':{const input=$('#pass'),hidden=input.type==='password';input.type=hidden?'text':'password';el.innerHTML=icon(hidden?'hide':'eye',20);el.title=hidden?t('Hide password','Masquer le mot de passe'):t('Show password','Afficher le mot de passe');el.setAttribute('aria-label',el.title);break}
  case 'close':modal.close();break
  case 'logout':signout();break
+ case 'reload':location.reload();break
  case 'go':pair=pair.filter(Boolean);go(x);break
  case 'save':toggleShortlist(id);break
  case 'player':showPlayer(byId(id));break
