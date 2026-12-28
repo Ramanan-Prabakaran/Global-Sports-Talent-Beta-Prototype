@@ -145,7 +145,8 @@ small,.small{font-size:.82rem;color:var(--sub);line-height:1.5}
 .brand{display:flex;align-items:center;gap:12px;font-size:1.36rem;font-weight:800;letter-spacing:-.05em;white-space:nowrap}
 .brand svg{width:46px;height:46px}
 .lang{display:flex;align-items:center;position:relative;gap:7px;font-size:.89rem;font-weight:650}
-.lang select{position:absolute;inset:0;height:100%;opacity:0}
+.lang select{position:absolute;inset:0;height:100%;opacity:0;color:#122822;background:#fff;cursor:pointer}
+.lang option{color:#122822;background:#fff}
 .lang:focus-within{outline:2px solid var(--green);outline-offset:5px}
 /* Club access */
 .access{min-height:100svh;display:grid;grid-template-columns:54% 46%;background:white}
@@ -4852,10 +4853,78 @@ function button(action,label,ic='',cls='btn',pressed=false){return `<button type
 function only(action,label,ic,cls='ico',on=false){return `<button type="button" class="${cls}" title="${label}" aria-label="${label}" data-do="${action}">${icon(ic,20,on)}</button>`}
 function read(k,f=''){try{return JSON.parse(localStorage.getItem('gst-beta-'+k))??f}catch{return f}}
 function store(k,v){try{localStorage.setItem('gst-beta-'+k,JSON.stringify(v))}catch{}}
-let fr=read('fr',false),signed=read('signed',false),page='players',current=null,source='players',sub='overview',more=false,filters={},pair=[],idle,toastTime,deadline=0,catalogY=0
-const t=(a,b)=>fr?b:a
+let lang=read('lang',read('fr',false)?'fr':'en'),fr=lang==='fr',signed=read('signed',false),page='players',current=null,source='players',sub='overview',more=false,filters={},pair=[],idle,toastTime,deadline=0,catalogY=0
+const langs={en:'English',fr:'Français',de:'Deutsch',nl:'Nederlands',pt:'Português',es:'Español',ar:'العربية'}
+const i18n={
+ 'Discover talent.':{de:'Talente entdecken.',nl:'Ontdek talent.',pt:'Descubra talentos.',es:'Descubre talento.',ar:'اكتشف المواهب.'},
+ 'Build your team.':{de:'Team aufbauen.',nl:'Bouw je team.',pt:'Monte sua equipe.',es:'Construye tu equipo.',ar:'ابنِ فريقك.'},
+ 'Club sign in':{de:'Club-Anmeldung',nl:'Club login',pt:'Acesso do clube',es:'Acceso del club',ar:'تسجيل دخول النادي'},
+ 'Sign in to search the player catalogue.':{de:'Melden Sie sich an, um den Spielerkatalog zu durchsuchen.',nl:'Log in om de spelerscatalogus te bekijken.',pt:'Entre para pesquisar o catálogo de jogadores.',es:'Inicia sesión para buscar en el catálogo.',ar:'سجّل الدخول للبحث في كتالوج اللاعبين.'},
+ 'Club ID':{de:'Club-ID',nl:'Club-ID',pt:'ID do clube',es:'ID del club',ar:'معرف النادي'},
+ 'Password':{de:'Passwort',nl:'Wachtwoord',pt:'Senha',es:'Contraseña',ar:'كلمة المرور'},
+ 'Remember club ID':{de:'Club-ID merken',nl:'Club-ID onthouden',pt:'Lembrar ID',es:'Recordar ID',ar:'تذكر معرف النادي'},
+ 'Need help?':{de:'Hilfe?',nl:'Hulp nodig?',pt:'Precisa de ajuda?',es:'¿Necesitas ayuda?',ar:'هل تحتاج مساعدة؟'},
+ 'Sign in':{de:'Anmelden',nl:'Inloggen',pt:'Entrar',es:'Iniciar sesión',ar:'تسجيل الدخول'},
+ 'Use demo account':{de:'Demo-Konto nutzen',nl:'Demo-account gebruiken',pt:'Usar conta demo',es:'Usar cuenta demo',ar:'استخدام الحساب التجريبي'},
+ 'Private access':{de:'Privater Zugang',nl:'Privétoegang',pt:'Acesso privado',es:'Acceso privado',ar:'وصول خاص'},
+ 'Player catalogue':{de:'Spielerkatalog',nl:'Spelerscatalogus',pt:'Catálogo de jogadores',es:'Catálogo de jugadores',ar:'كتالوج اللاعبين'},
+ 'Catalogue':{de:'Katalog',nl:'Catalogus',pt:'Catálogo',es:'Catálogo',ar:'الكتالوج'},
+ 'Shortlist':{de:'Merkliste',nl:'Shortlist',pt:'Favoritos',es:'Favoritos',ar:'القائمة المختصرة'},
+ 'Shortlisted':{de:'Gemerkt',nl:'Op shortlist',pt:'Nos favoritos',es:'En favoritos',ar:'في القائمة'},
+ 'Compare':{de:'Vergleichen',nl:'Vergelijken',pt:'Comparar',es:'Comparar',ar:'مقارنة'},
+ 'Videos':{de:'Videos',nl:'Video’s',pt:'Vídeos',es:'Vídeos',ar:'الفيديوهات'},
+ 'Sign out':{de:'Abmelden',nl:'Uitloggen',pt:'Sair',es:'Cerrar sesión',ar:'تسجيل الخروج'},
+ 'Filters':{de:'Filter',nl:'Filters',pt:'Filtros',es:'Filtros',ar:'الفلاتر'},
+ 'Reset':{de:'Zurücksetzen',nl:'Resetten',pt:'Redefinir',es:'Restablecer',ar:'إعادة ضبط'},
+ 'Clear all':{de:'Alle löschen',nl:'Alles wissen',pt:'Limpar tudo',es:'Limpiar todo',ar:'مسح الكل'},
+ 'Country':{de:'Land',nl:'Land',pt:'País',es:'País',ar:'الدولة'},
+ 'All countries':{de:'Alle Länder',nl:'Alle landen',pt:'Todos os países',es:'Todos los países',ar:'كل الدول'},
+ 'Age':{de:'Alter',nl:'Leeftijd',pt:'Idade',es:'Edad',ar:'العمر'},
+ 'Position':{de:'Position',nl:'Positie',pt:'Posição',es:'Posición',ar:'المركز'},
+ 'Preferred foot':{de:'Starker Fuß',nl:'Voorkeursbeen',pt:'Pé preferido',es:'Pie hábil',ar:'القدم المفضلة'},
+ 'Right':{de:'Rechts',nl:'Rechts',pt:'Direito',es:'Derecho',ar:'اليمنى'},
+ 'Left':{de:'Links',nl:'Links',pt:'Esquerdo',es:'Izquierdo',ar:'اليسرى'},
+ 'Both':{de:'Beide',nl:'Beide',pt:'Ambos',es:'Ambos',ar:'كلاهما'},
+ 'Worldwide':{de:'Weltweit',nl:'Wereldwijd',pt:'Mundial',es:'Mundial',ar:'عالمي'},
+ 'Overview':{de:'Übersicht',nl:'Overzicht',pt:'Visão geral',es:'Resumen',ar:'نظرة عامة'},
+ 'Attributes':{de:'Attribute',nl:'Attributen',pt:'Atributos',es:'Atributos',ar:'السمات'},
+ 'Player details':{de:'Spielerdetails',nl:'Spelergegevens',pt:'Detalhes do jogador',es:'Detalles del jugador',ar:'تفاصيل اللاعب'},
+ 'Attribute overview':{de:'Attribut-Übersicht',nl:'Attributenoverzicht',pt:'Resumo de atributos',es:'Resumen de atributos',ar:'نظرة عامة على السمات'},
+ 'Season stats':{de:'Saisonstatistiken',nl:'Seizoensstatistieken',pt:'Estatísticas da temporada',es:'Estadísticas de temporada',ar:'إحصائيات الموسم'},
+ 'Scout report':{de:'Scout-Bericht',nl:'Scoutingsrapport',pt:'Relatório de olheiro',es:'Informe de ojeador',ar:'تقرير الكشاف'},
+ 'Overall':{de:'Gesamt',nl:'Algemeen',pt:'Geral',es:'Media',ar:'التقييم العام'},
+ 'Potential':{de:'Potenzial',nl:'Potentieel',pt:'Potencial',es:'Potencial',ar:'الإمكانات'},
+ 'Pace':{de:'Tempo',nl:'Snelheid',pt:'Ritmo',es:'Ritmo',ar:'السرعة'},
+ 'Shooting':{de:'Schuss',nl:'Schieten',pt:'Finalização',es:'Tiro',ar:'التسديد'},
+ 'Passing':{de:'Passen',nl:'Passen',pt:'Passe',es:'Pase',ar:'التمرير'},
+ 'Dribbling':{de:'Dribbling',nl:'Dribbelen',pt:'Drible',es:'Regate',ar:'المراوغة'},
+ 'Defending':{de:'Verteidigung',nl:'Verdedigen',pt:'Defesa',es:'Defensa',ar:'الدفاع'},
+ 'Physicality':{de:'Physis',nl:'Fysiek',pt:'Físico',es:'Físico',ar:'البدنية'},
+ 'Diving':{de:'Hechten',nl:'Duiken',pt:'Elasticidade',es:'Estirada',ar:'الارتماء'},
+ 'Handling':{de:'Fangsicherheit',nl:'Vangen',pt:'Manejo',es:'Paradas',ar:'الإمساك'},
+ 'Kicking':{de:'Abstoß',nl:'Uittrappen',pt:'Chute',es:'Saque',ar:'الركل'},
+ 'Reflexes':{de:'Reflexe',nl:'Reflexen',pt:'Reflexos',es:'Reflejos',ar:'ردود الفعل'},
+ 'Speed':{de:'Tempo',nl:'Snelheid',pt:'Velocidade',es:'Velocidad',ar:'السرعة'},
+ 'Positioning':{de:'Stellungsspiel',nl:'Positiespel',pt:'Posicionamento',es:'Posicionamiento',ar:'التمركز'},
+ 'Appearances':{de:'Einsätze',nl:'Wedstrijden',pt:'Jogos',es:'Partidos',ar:'المباريات'},
+ 'Goals':{de:'Tore',nl:'Doelpunten',pt:'Gols',es:'Goles',ar:'الأهداف'},
+ 'Assists':{de:'Vorlagen',nl:'Assists',pt:'Assistências',es:'Asistencias',ar:'التمريرات الحاسمة'},
+ 'Minutes':{de:'Minuten',nl:'Minuten',pt:'Minutos',es:'Minutos',ar:'الدقائق'},
+ 'Clean sheets':{de:'Zu-null-Spiele',nl:'De nul gehouden',pt:'Jogos sem sofrer gols',es:'Porterías a cero',ar:'شباك نظيفة'},
+ 'Saves':{de:'Paraden',nl:'Reddingen',pt:'Defesas',es:'Paradas',ar:'التصديات'},
+ 'Goals conceded':{de:'Gegentore',nl:'Tegendoelpunten',pt:'Gols sofridos',es:'Goles encajados',ar:'الأهداف المستقبلة'},
+ 'Compare players':{de:'Spieler vergleichen',nl:'Spelers vergelijken',pt:'Comparar jogadores',es:'Comparar jugadores',ar:'مقارنة اللاعبين'},
+ 'Player videos':{de:'Spielervideos',nl:'Spelervideo’s',pt:'Vídeos do jogador',es:'Vídeos del jugador',ar:'فيديوهات اللاعب'},
+ '+ Add video':{de:'+ Video hinzufügen',nl:'+ Video toevoegen',pt:'+ Adicionar vídeo',es:'+ Añadir vídeo',ar:'+ إضافة فيديو'},
+ 'Added videos':{de:'Hinzugefügte Videos',nl:'Toegevoegde video’s',pt:'Vídeos adicionados',es:'Vídeos añadidos',ar:'الفيديوهات المضافة'},
+ 'Sample scouting clips':{de:'Beispiel-Scouting-Clips',nl:'Voorbeeld scoutingclips',pt:'Clipes de demonstração',es:'Clips de demostración',ar:'مقاطع كشفية تجريبية'},
+ 'Close':{de:'Schließen',nl:'Sluiten',pt:'Fechar',es:'Cerrar',ar:'إغلاق'},
+ 'Cancel':{de:'Abbrechen',nl:'Annuleren',pt:'Cancelar',es:'Cancelar',ar:'إلغاء'},
+ 'None':{de:'Keine',nl:'Geen',pt:'Nenhum',es:'Ninguno',ar:'لا يوجد'}
+}
+const t=(a,b)=>lang==='fr'?b:(i18n[a]?.[lang]||a)
 const brand=`<div class="brand"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><g transform="rotate(29 24 24)" stroke="currentColor" stroke-width="2.3"><circle cx="24" cy="24" r="20"/><ellipse cx="24" cy="24" rx="10" ry="20"/><path d="M4 23Q24 32 44 23M7 14Q24 22 41 14M8 36Q24 41 40 36"/></g><circle cx="38" cy="10" r="7" fill="#55eeb2" stroke="#043c30" stroke-width="2.6"/></svg>Global Sports Talent</div>`
-const language=()=>`<label class="lang">${icon('globe',17)}${t('English','Français')}${icon('down',15)}<select id="language" aria-label="Language"><option value="en">English</option><option value="fr" ${fr?'selected':''}>Français</option></select></label>`
+const language=()=>`<label class="lang">${icon('globe',17)}${langs[lang]||'English'}${icon('down',15)}<select id="language" aria-label="Language">${Object.entries(langs).map(([k,v])=>`<option value="${k}" ${lang===k?'selected':''}>${v}</option>`).join('')}</select></label>`
 function toast(s){clearTimeout(toastTime);$('#toast').textContent=s;toastTime=setTimeout(()=>$('#toast').textContent='',2600)}
 function openBox(title,body){modal.innerHTML=`<div class="spread"><h2 id="modalTitle">${title}</h2>${only('close',t('Close','Fermer'),'cross')}</div>${body}`;modal.showModal()}
 const media=path=>'assets/'+path+(path.endsWith('.mp4')?'?v=2':'')
@@ -4939,7 +5008,7 @@ function header(){
 return `<header><div class="bound head">${brand}<nav>${Object.entries(navTitles()).map(([key,name],i)=>button('go:'+key,(key==='players'?t('Catalogue','Catalogue'):name)+(key==='saved'&&picks.length?`<span class="badge">${picks.length}</span>`:key==='videos'&&customVideos.length?`<span class="badge">${customVideos.length}</span>`:''),['search','save','compare','video'][i],(page==='profile'?source:page)===key?'active':'')).join('')}</nav><div class="row usermenu">${language()}<span class="divider"></span><span class="account row">${icon('club')} FC Horizon Europe</span>${only('logout',t('Sign out','Déconnexion'),'exit')}</div></div></header>`
 }
 function render(reset=true){
- document.documentElement.lang=t('en','fr')
+ document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr'
  document.title='Global Sports Talent · '+(signed?(page==='profile'?current.name:navTitles()[page]):t('Club sign in','Accès club'))
  if(!signed)login()
  else{
@@ -5293,7 +5362,7 @@ document.addEventListener('change',e=>{
  const {id,value}=e.target
  if(id==='language'){
  const name=$('#user')?.value,pw=$('#pass')?.value,remember=$('#remember')?.checked
- fr=value==='fr';store('fr',fr);render(false)
+ lang=value;fr=lang==='fr';store('lang',lang);store('fr',fr);render(false)
  if(!signed){$('#user').value=name;$('#pass').value=pw;$('#remember').checked=remember}
  }
  else if(id.startsWith('f-')&&e.target.tagName==='SELECT')changeFilter(e.target)
