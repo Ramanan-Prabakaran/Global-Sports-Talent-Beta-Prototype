@@ -4854,7 +4854,7 @@ function only(action,label,ic,cls='ico',on=false){return `<button type="button" 
 function read(k,f=''){try{return JSON.parse(localStorage.getItem('gst-beta-'+k))??f}catch{return f}}
 function store(k,v){try{localStorage.setItem('gst-beta-'+k,JSON.stringify(v))}catch{}}
 let lang=read('lang',read('fr',false)?'fr':'en'),fr=lang==='fr',signed=read('signed',false),page='players',current=null,source='players',sub='overview',more=false,filters={},pair=[],idle,toastTime,deadline=0,catalogY=0
-const langs={en:'English',fr:'Français',de:'Deutsch',nl:'Nederlands',pt:'Português',es:'Español',ar:'العربية'}
+const langs={en:'English',fr:'Français',de:'Deutsch',nl:'Nederlands',pt:'Português',es:'Español'}
 const i18n={
  'Discover talent.':{de:'Talente entdecken.',nl:'Ontdek talent.',pt:'Descubra talentos.',es:'Descubre talento.',ar:'اكتشف المواهب.'},
  'Build your team.':{de:'Team aufbauen.',nl:'Bouw je team.',pt:'Monte sua equipe.',es:'Construye tu equipo.',ar:'ابنِ فريقك.'},
@@ -5008,7 +5008,7 @@ function header(){
 return `<header><div class="bound head">${brand}<nav>${Object.entries(navTitles()).map(([key,name],i)=>button('go:'+key,(key==='players'?t('Catalogue','Catalogue'):name)+(key==='saved'&&picks.length?`<span class="badge">${picks.length}</span>`:key==='videos'&&customVideos.length?`<span class="badge">${customVideos.length}</span>`:''),['search','save','compare','video'][i],(page==='profile'?source:page)===key?'active':'')).join('')}</nav><div class="row usermenu">${language()}<span class="divider"></span><span class="account row">${icon('club')} FC Horizon Europe</span>${only('logout',t('Sign out','Déconnexion'),'exit')}</div></div></header>`
 }
 function render(reset=true){
- document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr'
+ document.documentElement.lang=lang;document.documentElement.dir='ltr'
  document.title='Global Sports Talent · '+(signed?(page==='profile'?current.name:navTitles()[page]):t('Club sign in','Accès club'))
  if(!signed)login()
  else{
